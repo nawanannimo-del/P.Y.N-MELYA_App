@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TRILING MELAYA - โปรเจกต์ภาษามลายู/อังกฤษ/ไทย</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;700&family=Noto+Sans+Arabic:wght@400;700&family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #1e40af;
+            --secondary: #10b981;
+            --accent: #f59e0b;
+        }
+        body {
+            font-family: 'Poppins', 'Noto Sans Thai', sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+            overflow-x: hidden;
+        }
+        .yawi-text {
+            font-family: 'Noto Sans Arabic', serif;
+            direction: rtl;
+            font-size: 2.5rem;
+            line-height: 1.4;
+        }
+        .choice-btn {
+            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        .choice-btn:active {
+            transform: scale(0.95);
+        }
+        .progress-fill {
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .navbar-blur {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+        }
+        .card-shadow {
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08);
+        }
+    </style>
+</head>
+<body class="p-3 md:p-6 min-h-screen">
+
+    <!-- Navbar (ทำงานทันทีและถาวร) -->
+    <nav class="max-w-6xl mx-auto flex justify-between items-center mb-6 navbar-blur p-4 rounded-[2rem] shadow-xl border border-white sticky top-0 z-[1000] animate__animated animate__fadeInDown">
+        <div class="flex items-center gap-3 cursor-pointer" onclick="goHomeInstant()">
+            <div class="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white shadow-lg shadow-blue-200">
+                <span class="text-xl font-black italic">TM</span>
+            </div>
+            <div>
+                <h1 class="text-xl font-extrabold tracking-tight text-blue-900 leading-none">TRILING <span class="text-blue-500">MELAYA</span></h1>
+                <p class="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-1">Innovation for Education</p>
+            </div>
+        </div>
+        
+        <div class="flex items-center gap-2 sm:gap-4">
+            <!-- ปุ่มกลับหน้าหลักที่ทำงานทันที -->
+            <button onclick="goHomeInstant()" class="flex items-center gap-2 px-5 py-2.5 bg-slate-900 text-white hover:bg-blue-600 rounded-2xl font-bold text-sm transition-all shadow-lg active:scale-90">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+                <span>หน้าหลัก</span>
+            </button>
+            <div class="bg-blue-50 px-4 py-2 rounded-2xl border border-blue-100 hidden md:block">
+                <span id="total-words-display" class="text-sm font-black text-blue-600">MASTERED: 0</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto">
+        
+        <!-- Home / Category Screen -->
+        <div id="category-screen" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 animate__animated animate__fadeIn">
+            <!-- Categories rendered by JS -->
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden max-w-4xl mx-auto">
+            <div class="bg-white rounded-[3.5rem] p-6 md:p-12 card-shadow relative overflow-hidden border border-gray-100">
+                <!-- Progress Header -->
+                <div class="flex justify-between items-center mb-8">
+                    <div class="flex-1 mr-6">
+                        <div class="w-full bg-gray-100 h-4 rounded-full overflow-hidden p-1 shadow-inner">
+                            <div id="quiz-progress" class="progress-fill bg-gradient-to-r from-blue-600 to-cyan-400 h-full rounded-full w-0"></div>
+                        </div>
+                    </div>
+                    <span id="quiz-count" class="font-black text-blue-600 bg-blue-50 px-4 py-2 rounded-2xl">0/50</span>
+                </div>
+
+                <!-- Word Display Area -->
+                <div id="question-container" class="text-center">
+                    <div class="mb-4">
+                        <span id="mode-badge" class="px-5 py-1.5 bg-blue-600 text-white text-[10px] font-black rounded-full uppercase tracking-widest shadow-md">READY</span>
+                    </div>
+                    
+                    <div class="flex flex-col items-center justify-center gap-6 mb-10 min-h-[200px]">
+                        <h2 id="word-display" class="text-5xl md:text-7xl font-extrabold text-slate-800 leading-tight">...</h2>
+                        
+                        <!-- Dual-Language Audio Button -->
+                        <div class="flex gap-4">
+                            <button id="audio-btn" onclick="playAudio()" class="w-20 h-20 bg-blue-600 text-white rounded-[2rem] flex flex-col items-center justify-center shadow-xl shadow-blue-200 hover:scale-110 active:scale-95 transition-all">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" /></svg>
+                                <span class="text-[8px] font-black mt-1 uppercase">Audio</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Answer Area -->
+                    <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-8"></div>
+                    <div id="writing-area" class="hidden mt-8 max-w-md mx-auto">
+                        <input type="text" id="writing-input" placeholder="พิมพ์คำตอบที่ถูกต้อง..." class="w-full p-6 text-2xl font-bold text-center bg-slate-50 border-4 border-dashed border-slate-200 rounded-[2rem] focus:border-blue-500 focus:bg-white outline-none transition-all shadow-inner">
+                        <button onclick="checkWriting()" class="w-full mt-4 bg-slate-800 text-white p-5 rounded-2xl font-black text-xl shadow-lg hover:bg-blue-600 active:scale-95 transition-all">ยืนยันคำตอบ</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Result / Statistics Screen -->
+        <div id="result-screen" class="hidden animate__animated animate__zoomIn">
+            <div class="bg-white rounded-[3.5rem] p-8 md:p-12 card-shadow">
+                <div class="text-center mb-10">
+                    <div class="inline-block p-4 bg-blue-50 rounded-3xl mb-4">
+                        <span class="text-4xl">🏆</span>
+                    </div>
+                    <h2 class="text-4xl font-black text-slate-800 uppercase">บทสรุปผลการทดสอบ</h2>
+                    <p class="text-gray-400 font-bold mt-2 tracking-widest">TRILING MELAYA ANALYTICS REPORT</p>
+                </div>
+
+                <!-- Stats Highlighting -->
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+                    <div class="p-8 bg-blue-600 text-white rounded-[2.5rem] shadow-xl relative overflow-hidden">
+                        <p class="font-bold opacity-80 uppercase text-xs tracking-widest text-blue-100">ความแม่นยำ</p>
+                        <h3 id="stat-accuracy" class="text-6xl font-black mt-2">0%</h3>
+                    </div>
+                    <div class="p-8 bg-slate-900 text-white rounded-[2.5rem] shadow-xl relative overflow-hidden">
+                        <p class="font-bold opacity-80 uppercase text-xs tracking-widest text-slate-400">คำที่เชี่ยวชาญ</p>
+                        <h3 id="stat-score" class="text-6xl font-black mt-2">0/50</h3>
+                    </div>
+                    <div class="p-8 bg-emerald-500 text-white rounded-[2.5rem] shadow-xl relative overflow-hidden">
+                        <p class="font-bold opacity-80 uppercase text-xs tracking-widest text-emerald-100">เวลาเฉลี่ย (วินาที)</p>
+                        <h3 id="stat-time" class="text-6xl font-black mt-2">0.0</h3>
+                    </div>
+                </div>
+
+                <!-- Three Types of Charts for Project Data -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-12">
+                    <div class="bg-slate-50 p-6 rounded-[2.5rem] border border-slate-100">
+                        <h4 class="font-black text-slate-600 mb-4 text-center text-sm">การเปรียบเทียบคะแนน (Bar)</h4>
+                        <div class="relative h-56"><canvas id="barChart"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-[2.5rem] border border-slate-100">
+                        <h4 class="font-black text-slate-600 mb-4 text-center text-sm">สัดส่วนเปอร์เซ็นต์ (Pie)</h4>
+                        <div class="relative h-56"><canvas id="pieChart"></canvas></div>
+                    </div>
+                    <div class="bg-slate-50 p-6 rounded-[2.5rem] border border-slate-100">
+                        <h4 class="font-black text-slate-600 mb-4 text-center text-sm">แนวโน้มความลื่นไหล (Line)</h4>
+                        <div class="relative h-56"><canvas id="lineChart"></canvas></div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <button onclick="goHomeInstant()" class="flex-1 p-6 bg-slate-100 text-slate-600 font-black rounded-3xl hover:bg-slate-200 transition-all">หน้าหลัก</button>
+                    <button onclick="startQuiz(state.currentCatId)" class="flex-[2] p-6 bg-blue-600 text-white font-black rounded-3xl hover:bg-blue-700 shadow-xl shadow-blue-200 transition-all transform hover:scale-[1.02]">ทดสอบอีกครั้ง 🔄</button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Database & Categories
+        const categories = [
+            { id: 'mastery', name: 'Mastery Core', icon: '🏆', color: '#1e40af', desc: 'แกนกลางความรู้' },
+            { id: 'daily', name: 'Daily Life', icon: '🍃', color: '#10b981', desc: 'วิถีชีวิตประจำวัน' },
+            { id: 'culture', name: 'Heritage', icon: '🕌', color: '#f59e0b', desc: 'ศิลปวัฒนธรรม' },
+            { id: 'travel', name: 'Adventure', icon: '🗺️', color: '#ef4444', desc: 'การสำรวจ' },
+            { id: 'logic', name: 'Science', icon: '🧪', color: '#7c3aed', desc: 'วิทยาศาสตร์และตรรกะ' }
+        ];
+
+        const vocabPool = [
+            { en: 'Environment', th: 'สิ่งแวดล้อม', yawi: 'عالم سكيتر' },
+            { en: 'Accomplish', th: 'บรรลุเป้าหมาย', yawi: 'كجاياءن' },
+            { en: 'Education', th: 'การศึกษา', yawi: 'فنديديقن' },
+            { en: 'Prosperity', th: 'ความรุ่งเรือง', yawi: 'كماجموان' },
+            { en: 'Wisdom', th: 'ปัญญา', yawi: 'كبيจقสأن' },
+            { en: 'Unity', th: 'ความเป็นเอกภาพ', yawi: 'فرساتوان' },
+            { en: 'Knowledge', th: 'ความรู้', yawi: 'علومو' },
+            { en: 'Identity', th: 'อัตลักษณ์', yawi: 'إيدينتيتي' },
+            { en: 'History', th: 'ประวัติศาสตร์', yawi: 'سجاره' },
+            { en: 'Respect', th: 'ความเคารพ', yawi: 'حرمت' },
+            { en: 'Beautiful', th: 'ความงาม', yawi: 'چنتيق' },
+            { en: 'Language', th: 'ภาษา', yawi: 'بهاس' },
+            { en: 'Community', th: 'ชุมชน', yawi: 'كمونيتي' },
+            { en: 'Development', th: 'การพัฒนา', yawi: 'فمباڠونن' },
+            { en: 'Future', th: 'อนาคต', yawi: 'ماس دفن' }
+        ];
+
+        let state = {
+            currentCatId: null,
+            questions: [],
+            currentIndex: 0,
+            score: 0,
+            startTime: null,
+            responses: [],
+            charts: [],
+            currentAudioWord: '',
+            currentAudioLang: 'en',
+            totalScore: parseInt(localStorage.getItem('tm_total_score') || '0')
+        };
+
+        function init() {
+            renderCategories();
+            updateGlobalScoreUI();
+            
+            // Listen for global Enter key for writing mode
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !document.getElementById('writing-area').classList.contains('hidden')) {
+                    checkWriting();
+                }
+            });
+        }
+
+        function updateGlobalScoreUI() {
+            document.getElementById('total-words-display').innerText = `MASTERED: ${state.totalScore}`;
+        }
+
+        function renderCategories() {
+            const grid = document.getElementById('category-screen');
+            grid.innerHTML = categories.map(cat => `
+                <div onclick="startQuiz('${cat.id}')" class="bg-white p-6 rounded-[2.5rem] shadow-sm hover:shadow-2xl hover:-translate-y-2 transition-all cursor-pointer border-b-8 group" style="border-color: ${cat.color}">
+                    <div class="text-5xl mb-4 group-hover:rotate-12 transition-transform">${cat.icon}</div>
+                    <h3 class="font-black text-slate-800 text-lg uppercase">${cat.name}</h3>
+                    <p class="text-[9px] text-gray-400 font-bold tracking-widest">${cat.desc}</p>
+                </div>
+            `).join('');
+        }
+
+        function goHomeInstant() {
+            // ฟังก์ชันกลับหน้าหลักทันที ไม่ต้องโหลดใหม่ถ้ายุในหน้าสรุปผล
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('category-screen').classList.remove('hidden');
+            state.currentIndex = 0;
+            state.score = 0;
+            window.speechSynthesis.cancel();
+        }
+
+        function startQuiz(id) {
+            state.currentCatId = id;
+            state.currentIndex = 0;
+            state.score = 0;
+            state.responses = [];
+            
+            // Generate 50 items (cycled through pool)
+            state.questions = Array.from({length: 50}, (_, i) => {
+                const base = vocabPool[i % vocabPool.length];
+                return {...base, type: Math.random() > 0.2 ? 'choice' : 'writing'};
+            }).sort(() => Math.random() - 0.5);
+
+            document.getElementById('category-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            showNextQuestion();
+        }
+
+        function showNextQuestion() {
+            if (state.currentIndex >= state.questions.length) return finishQuiz();
+
+            state.startTime = Date.now();
+            const q = state.questions[state.currentIndex];
+            const display = document.getElementById('word-display');
+            const progress = document.getElementById('quiz-progress');
+            const count = document.getElementById('quiz-count');
+            const badge = document.getElementById('mode-badge');
+
+            progress.style.width = `${((state.currentIndex + 1) / 50) * 100}%`;
+            count.innerText = `${state.currentIndex + 1}/50`;
+
+            // Randomize Translation Direction
+            const modes = [
+                { main: 'en', target: 'yawi', label: 'English → Melayu', lang: 'en' },
+                { main: 'th', target: 'en', label: 'Thai → English', lang: 'th' },
+                { main: 'yawi', target: 'th', label: 'Melayu → Thai', lang: 'yawi' },
+                { main: 'en', target: 'th', label: 'English → Thai', lang: 'en' }
+            ];
+            const mode = modes[Math.floor(Math.random() * modes.length)];
+            
+            badge.innerText = mode.label;
+            display.innerText = q[mode.main];
+            display.className = `text-5xl md:text-7xl font-extrabold text-slate-800 animate__animated animate__fadeInUp ${mode.main === 'yawi' ? 'yawi-text' : ''}`;
+
+            // Prepare Audio (Supports EN & TH)
+            state.currentAudioWord = q[mode.main];
+            state.currentAudioLang = mode.lang === 'yawi' ? 'th' : mode.lang; // Use TH as fallback for Yawi if needed, but primary is EN/TH
+
+            if (mode.lang === 'en' || mode.lang === 'th') {
+                playAudio(); // Auto-play for better UX
+            }
+
+            if (q.type === 'choice') {
+                renderChoices(q, mode.target);
+            } else {
+                renderWriting(q, mode.target);
+            }
+        }
+
+        function renderChoices(q, target) {
+            const grid = document.getElementById('options-grid');
+            grid.classList.remove('hidden');
+            document.getElementById('writing-area').classList.add('hidden');
+            
+            const correct = q[target];
+            const others = vocabPool.map(v => v[target]).filter(v => v !== correct);
+            const choices = [correct, ...others.sort(() => 0.5 - Math.random()).slice(0, 3)].sort(() => 0.5 - Math.random());
+
+            grid.innerHTML = choices.map(c => `
+                <button onclick="handleAnswer('${c.replace(/'/g, "\\'")}', '${correct.replace(/'/g, "\\'")}')" 
+                    class="choice-btn p-6 bg-slate-50 border-2 border-slate-100 hover:border-blue-500 hover:bg-white rounded-[2rem] text-xl font-bold text-slate-700 shadow-sm ${target === 'yawi' ? 'yawi-text py-2' : ''}">
+                    ${c}
+                </button>
+            `).join('');
+        }
+
+        function renderWriting(q, target) {
+            document.getElementById('options-grid').classList.add('hidden');
+            const area = document.getElementById('writing-area');
+            area.classList.remove('hidden');
+            const input = document.getElementById('writing-input');
+            input.value = '';
+            setTimeout(() => input.focus(), 150);
+        }
+
+        function handleAnswer(selected, correct) {
+            const timeTaken = (Date.now() - state.startTime) / 1000;
+            const isCorrect = selected.toLowerCase() === correct.toLowerCase();
+            
+            if (isCorrect) {
+                state.score++;
+                showToast('Correct! ✨', 'bg-emerald-500');
+            } else {
+                showToast(`Incorrect! Answer: ${correct}`, 'bg-red-500');
+            }
+
+            state.responses.push({ correct: isCorrect, time: timeTaken });
+            state.currentIndex++;
+            setTimeout(showNextQuestion, 600);
+        }
+
+        function checkWriting() {
+            const q = state.questions[state.currentIndex];
+            const input = document.getElementById('writing-input').value.trim();
+            // Checking against English or Thai or Yawi based on active target
+            // To simplify for trilingual effectiveness:
+            const possibleAnswers = [q.en, q.th, q.yawi];
+            const isCorrect = possibleAnswers.some(a => a.toLowerCase() === input.toLowerCase());
+            handleAnswer(input, isCorrect ? input : possibleAnswers[0]);
+        }
+
+        function showToast(text, color) {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-10 left-1/2 -translate-x-1/2 ${color} text-white px-8 py-4 rounded-[2rem] font-black shadow-2xl z-[5000] animate__animated animate__bounceInUp`;
+            toast.innerText = text;
+            document.body.appendChild(toast);
+            setTimeout(() => {
+                toast.classList.replace('animate__bounceInUp', 'animate__fadeOutDown');
+                setTimeout(() => toast.remove(), 500);
+            }, 800);
+        }
+
+        function playAudio() {
+            if (!state.currentAudioWord || state.currentAudioLang === 'yawi') return;
+            window.speechSynthesis.cancel();
+            const msg = new SpeechSynthesisUtterance(state.currentAudioWord);
+            msg.lang = state.currentAudioLang === 'en' ? 'en-US' : 'th-TH';
+            msg.rate = 0.85;
+            window.speechSynthesis.speak(msg);
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('result-screen').classList.remove('hidden');
+
+            const acc = Math.round((state.score / 50) * 100);
+            const avgTime = (state.responses.reduce((a, b) => a + b.time, 0) / 50).toFixed(1);
+
+            document.getElementById('stat-accuracy').innerText = acc + '%';
+            document.getElementById('stat-score').innerText = `${state.score}/50`;
+            document.getElementById('stat-time').innerText = avgTime;
+
+            state.totalScore += state.score;
+            localStorage.setItem('tm_total_score', state.totalScore);
+            updateGlobalScoreUI();
+
+            renderProjectCharts();
+        }
+
+        function renderProjectCharts() {
+            state.charts.forEach(c => c.destroy());
+            const wrong = 50 - state.score;
+
+            const commonOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } };
+
+            // 1. Bar Chart
+            state.charts.push(new Chart(document.getElementById('barChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Correct', 'Wrong'],
+                    datasets: [{ data: [state.score, wrong], backgroundColor: ['#10b981', '#f43f5e'], borderRadius: 10 }]
+                },
+                options: commonOptions
+            }));
+
+            // 2. Pie Chart
+            state.charts.push(new Chart(document.getElementById('pieChart'), {
+                type: 'pie',
+                data: {
+                    labels: ['Pass', 'Fail'],
+                    datasets: [{ data: [state.score, wrong], backgroundColor: ['#3b82f6', '#e2e8f0'] }]
+                },
+                options: { ...commonOptions, plugins: { legend: { display: true, position: 'bottom' } } }
+            }));
+
+            // 3. Line Chart
+            const timeSeries = state.responses.map(r => r.time);
+            state.charts.push(new Chart(document.getElementById('lineChart'), {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 50}, (_, i) => i + 1),
+                    datasets: [{
+                        label: 'Speed',
+                        data: timeSeries,
+                        borderColor: '#f59e0b',
+                        tension: 0.4,
+                        fill: true,
+                        backgroundColor: 'rgba(245, 158, 11, 0.05)',
+                        pointRadius: 0
+                    }]
+                },
+                options: { ...commonOptions, scales: { x: { display: false } } }
+            }));
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
